@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_university_student_user_id,university.student.user,university.student,university.univ_user,ru,
+access_university_student_manager_id,university.student.manager,university.student,university.univ_manger,crud,
+access_university_department_user_id,university.department.user,university.department,university.univ_user,ru,
+access_university_department_manager_id,university.department.manager,university.department,university.univ_manger,crud,

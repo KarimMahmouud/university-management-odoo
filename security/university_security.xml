@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Category -->
+    <record id="univ_category" model="ir.module.category">
+        <field name="name">University Portal</field>
+        <field name="description">University Portal</field>
+        <field name="sequence">1</field>
+    </record>
+
+    
+    <record id="univ_privilege" model="res.groups.privilege">
+        <field name="name">University</field>
+        <field name="category_id" ref="univ_category"/>
+        <field name="sequence">1</field>
+    </record>
+
+    
+    <record id="univ_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="privilege_id" ref="univ_privilege"/>
+    </record>
+
+    
+    <record id="univ_manger" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="univ_privilege"/>
+        <field name="implied_ids" eval="[(4, ref('univ_user'))]"/>
+    </record>
+
+</odoo>
