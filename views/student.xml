@@ -77,8 +77,31 @@
       <field name="model">university.student</field>
       <field name="arch" type="xml">
         <form string="">
+        <header>
+
+        <button name="action_submit"
+                string="Submit"
+                type="object"
+                class="btn-primary"/>
+                invisible="state != 'new'"
+
+        <button name = "action_approve"
+        string="Approve"
+        type="object"
+        class="btn-primary"
+        invisible = "state != 'review'"/>
+
+        <button name ="action_reject"
+                string="Reject"
+                type="object"
+                class="btn-secondary"
+                invisible = "state != 'review'"/>
+
+        </header>
           <sheet>
             <h1><field name="f_name" placeholder='Full Name'></field></h1>
+
+            <field name="state" invisible="True"/>
 
               <group >
 
