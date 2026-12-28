@@ -25,6 +25,7 @@ Long description of module's purpose
         'security/ir.access.csv',
         'views/student.xml',
         'views/templates.xml',
+        'data/admission_sequence.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

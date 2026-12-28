@@ -14,6 +14,12 @@
     <field name="view_mode">list,form</field>
     </record>
 
+    <record model="ir.actions.act_window" id="university_admission_action_window">
+    <field name="name">Admission Applications</field>
+    <field name="res_model">university.admission</field>
+    <field name="view_mode">list,form</field>
+    </record>
+
     <record id="student_view_tree" model="ir.ui.view">
       <field name="name">student.view.tree</field>
       <field name="model">university.student</field>
@@ -42,6 +48,97 @@
             <field name="name"/>
             <field name="student_ids"/>
         </list>
+    </field>
+    </record>
+
+    <record id="admission_view_tree" model="ir.ui.view">
+    <field name="name">admission.view.tree</field>
+    <field name="model">university.admission</field>
+    <field name="arch" type="xml">
+        <list string="Admission Applications">
+            <field name="application_number"/>
+            <field name="applicant_name"/>
+            <field name="email"/>
+            <field name="department_id"/>
+            <field name="birthday"/>
+            <field name="gender"/>
+            <field name="state"/>
+        </list>
+    </field>
+    </record>
+
+
+    <record id="admission_view_form" model="ir.ui.view">
+    <field name="name">admission.view.form</field>
+    <field name="model">university.admission</field>
+    <field name="arch" type="xml">
+        <form string="Admission Application">
+        <header>
+        <button name="action_submit"
+                type="object"
+                string="Submit"
+                class="btn-primary"
+                invisible="state != 'draft'"/>
+
+        <button name="action_review"
+                type="object"
+                string="Start Review"
+                class="btn-primary"
+                groups="university.univ_manger"
+                invisible="state != 'submitted'"/>
+
+        <button name="action_approve"
+                type="object"
+                string="Approve"
+                class="btn-success"
+                groups="university.univ_manger"
+                invisible="state != 'review'"/>
+
+        <button name="action_reject"
+                type="object"
+                string="Reject"
+                class="btn-danger"
+                groups="university.univ_manger"
+                invisible="state != 'review'"/>
+
+        <field name="state"
+              widget="statusbar"
+              statusbar_visible="draft,submitted,review,approved,rejected"/>
+          </header>
+            <sheet>
+
+                <group>
+                    <group>
+                        <field name="application_number" readonly="True"/>
+                        <field name="applicant_name"/>
+                        <field name="email"/>
+                    </group>
+
+                    <group>
+                        <field name="birthday"/>
+                        <field name="gender"/>
+                        <field name="department_id"/>
+                        <field name="student_id" readonly="True"/>
+                    </group>
+                </group>
+
+                <group>
+                    <field name="address"/>
+                    <field name="rejection_reason"
+                        groups="university.univ_manger"
+                        invisible="state not in ['review', 'rejected']"
+                        readonly="state != 'review'"/>
+
+                    <field name="rejection_reason"
+                        groups="!university.univ_manger"
+                        invisible="state != 'rejected'"
+                        readonly="True"/>
+                </group>
+
+            </sheet>
+
+            <chatter/>
+        </form>
     </field>
     </record>
 
@@ -77,31 +174,9 @@
       <field name="model">university.student</field>
       <field name="arch" type="xml">
         <form string="">
-        <header>
 
-        <button name="action_submit"
-                string="Submit"
-                type="object"
-                class="btn-primary"/>
-                invisible="state != 'new'"
-
-        <button name = "action_approve"
-        string="Approve"
-        type="object"
-        class="btn-primary"
-        invisible = "state != 'review'"/>
-
-        <button name ="action_reject"
-                string="Reject"
-                type="object"
-                class="btn-secondary"
-                invisible = "state != 'review'"/>
-
-        </header>
           <sheet>
             <h1><field name="f_name" placeholder='Full Name'></field></h1>
-
-            <field name="state" invisible="True"/>
 
               <group >
 
@@ -143,5 +218,13 @@
     id="department_menu_id"
     parent="university_menu_root"
     action="university_department_action_window"/>
+
+    <menuitem
+    name="Admission Applications"
+    id="admission_menu_id"
+    parent="university_menu_root"
+    action="university_admission_action_window"/>
+
+
   </data>
 </odoo>
