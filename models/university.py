@@ -8,6 +8,7 @@ class Department(models.Model):
     name = fields.Char(string='Department Name', required=True)
     student_ids = fields.One2many('university.student', 'department_id', string='Students')
     admission_ids = fields.One2many('university.admission','department_id',string='Admission Applications')
+    faculty_id = fields.Many2one('university.faculty', string='Faculty' , required=True)
 
 class student(models.Model):
     _name = 'university.student'
@@ -45,7 +46,6 @@ class student(models.Model):
                 if record.birthday > fields.Date.today():
                     raise ValidationError("Birthday cannot be in the future!")
     
-
 class Admission(models.Model):
     _name = 'university.admission'
     _description = 'University Admission'
@@ -84,6 +84,12 @@ class Admission(models.Model):
     address = fields.Char(
         string='Address',
         tracking=True
+    )
+
+    faculty_id = fields.Many2one(
+    'university.faculty',
+    string='Faculty',
+    required=True
     )
 
     department_id = fields.Many2one(
@@ -164,6 +170,10 @@ class Admission(models.Model):
                 'state': 'approved',
             })
 
+    @api.onchange('faculty_id')
+    def _onchange_faculty_id(self):
+        self.department_id = False
+
 
     def action_reject(self):
         self._check_admission_manager()
@@ -201,3 +211,30 @@ class Admission(models.Model):
                     raise ValidationError(
                         "This email is already used in another admission application."
                 )
+    @api.constrains('faculty_id', 'department_id')
+    def _check_faculty_department(self):
+        for record in self:
+            if (
+                record.faculty_id
+                and record.department_id
+                and record.department_id.faculty_id != record.faculty_id
+            ):
+                raise ValidationError(
+                    "The selected department does not belong to the selected faculty."
+                )
+
+class Faculty(models.Model):
+    _name = 'university.faculty'
+    _description = 'University Faculty'
+    _inherit = ['mail.thread']
+
+    name = fields.Char(string='Faculty Name', required=True , tracking=True)
+    code = fields.Char(string='Faculty Code', required=True , tracking=True)
+    description = fields.Text(string='Description')
+    active = fields.Boolean(string='Active', default=True)
+    department_ids = fields.One2many('university.department', 'faculty_id', string='Departments')
+    _code_unique = models.Constraint(
+    'UNIQUE(code)',
+    'Faculty code must be unique!'
+    )
+    

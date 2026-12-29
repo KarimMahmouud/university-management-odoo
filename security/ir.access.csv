@@ -5,3 +5,5 @@ access_university_department_user_id,university.department.user,university.depar
 access_university_department_manager_id,university.department.manager,university.department,university.univ_manger,crud,
 access_university_admission_user_id,university.admission.user,university.admission,university.univ_user,cru,
 access_university_admission_manager_id,university.admission.manager,university.admission,university.univ_manger,crud,
+access_university_faculty_user_id,university.faculty.user,university.faculty,university.univ_user,r,
+access_university_faculty_manager_id,university.faculty.manager,university.faculty,university.univ_manger,crud,
