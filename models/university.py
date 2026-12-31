@@ -9,13 +9,21 @@ class Department(models.Model):
     student_ids = fields.One2many('university.student', 'department_id', string='Students')
     admission_ids = fields.One2many('university.admission','department_id',string='Admission Applications')
     faculty_id = fields.Many2one('university.faculty', string='Faculty' , required=True)
+    course_ids = fields.Many2many(
+        'university.course',
+        'university_course_department_rel',
+        'department_id',
+        'course_id',
+        string='Courses',
+        tracking=True,
+    )
 
 class student(models.Model):
     _name = 'university.student'
     _description = 'university.student'
     _inherit = ['mail.thread']
     
-    f_name = fields.Char(tracking=True)
+    f_name = fields.Char(string='Name' , tracking=True)
     _rec_name = 'f_name'
     age = fields.Integer(string='Age',compute='_compute_age',tracking=True)
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string='Gender',tracking=True)
@@ -23,6 +31,16 @@ class student(models.Model):
     email = fields.Char('Email',tracking=True)
     birthday = fields.Date('Birthday',tracking=True)
     department_id = fields.Many2one('university.department', string='Department',tracking=True)
+    department_course_ids = fields.Many2many(
+    related='department_id.course_ids',
+    string='Department Courses',
+    readonly=True
+    )
+    registration_ids = fields.One2many(
+    'university.course.registration',
+    'student_id',
+    string='Course Registrations'
+    )
 
     @api.depends('birthday')
     def _compute_age(self):
@@ -237,4 +255,92 @@ class Faculty(models.Model):
     'UNIQUE(code)',
     'Faculty code must be unique!'
     )
-    
+
+class Course(models.Model):
+    _name = 'university.course'
+    _description = 'University Course'
+    _inherit = ['mail.thread']
+
+    name = fields.Char(string='Course Name', required=True, tracking=True)
+    code = fields.Char(string='Course Code', required=True, tracking=True,)
+    description = fields.Text(string='Description')
+    active = fields.Boolean(string='Active', default=True)
+    credit_hours = fields.Integer(string='Credit Hours', required=True, tracking=True)
+    department_ids = fields.Many2many(
+    'university.department',
+    'university_course_department_rel',
+    'course_id',
+    'department_id',
+    string='Departments',
+    tracking=True,
+    )
+    _code_unique = models.Constraint(
+    'UNIQUE(code)',
+    'Course code must be unique!'
+    )
+    registration_ids = fields.One2many(
+    'university.course.registration',
+    'course_id',
+    string='Course Registrations'
+    )
+
+class CourseRegistration(models.Model):
+    _name = 'university.course.registration'
+    _description = 'Course Registration'
+    _inherit = ['mail.thread']
+
+    student_id = fields.Many2one(
+        'university.student',
+        string='Student',
+        required=True,
+        tracking=True
+    )
+
+    course_id = fields.Many2one(
+        'university.course',
+        string='Course',
+        required=True,
+        tracking=True
+    )
+
+    registration_date = fields.Date(
+        string='Registration Date',
+        default=fields.Date.today,
+        tracking=True
+    )
+
+    state = fields.Selection(
+        [
+            ('registered', 'Registered'),
+            ('cancelled', 'Cancelled'),
+            ('completed', 'Completed')
+        ],
+        string='Status',
+        default='registered',
+        tracking=True
+    )
+
+    department_id = fields.Many2one(
+    'university.department',
+    string='Student Department',
+    related='student_id.department_id',
+    store=True,
+    readonly=True
+    )
+
+    _unique_student_course = models.Constraint(
+    'UNIQUE(student_id, course_id)',
+    'A student cannot register for the same course twice!'
+    )
+
+    @api.constrains('student_id', 'course_id')
+    def _check_course_department(self):
+        for record in self:
+            if (
+                record.student_id
+                and record.course_id
+                and record.student_id.department_id not in record.course_id.department_ids
+            ):
+                raise ValidationError(
+                    "The selected course does not belong to the student's department!"
+                )

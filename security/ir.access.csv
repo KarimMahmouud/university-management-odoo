@@ -7,3 +7,7 @@ access_university_admission_user_id,university.admission.user,university.admissi
 access_university_admission_manager_id,university.admission.manager,university.admission,university.univ_manger,crud,
 access_university_faculty_user_id,university.faculty.user,university.faculty,university.univ_user,r,
 access_university_faculty_manager_id,university.faculty.manager,university.faculty,university.univ_manger,crud,
+access_university_course_user_id,university.course.user,university.course,university.univ_user,r,
+access_university_course_manager_id,university.course.manager,university.course,university.univ_manger,crud,
+access_university_course_registration_user_id,university.course.registration.user,university.course.registration,university.univ_user,cru,
+access_university_course_registration_manager_id,university.course.registration.manager,university.course.registration,university.univ_manger,crud,

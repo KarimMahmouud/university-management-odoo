@@ -1,6 +1,11 @@
 <odoo>
   <data>
 
+    <record model="ir.actions.act_window" id="university_admission_action_window">
+    <field name="name">Admission Applications</field>
+    <field name="res_model">university.admission</field>
+    <field name="view_mode">list,form</field>
+    </record>
 
     <record model="ir.actions.act_window" id="university_student_action_window">
       <field name="name">university window</field>
@@ -8,23 +13,34 @@
       <field name="view_mode">list,form</field>
     </record>
 
-    <record model="ir.actions.act_window" id="university_department_action_window">
-    <field name="name">Departments</field>
-    <field name="res_model">university.department</field>
-    <field name="view_mode">list,form</field>
-    </record>
-
-    <record model="ir.actions.act_window" id="university_admission_action_window">
-    <field name="name">Admission Applications</field>
-    <field name="res_model">university.admission</field>
-    <field name="view_mode">list,form</field>
-    </record>
 
     <record model="ir.actions.act_window" id="university_faculty_action_window">
     <field name="name">Faculties</field>
     <field name="res_model">university.faculty</field>
     <field name="view_mode">list,form</field>
     </record>
+
+
+    <record model="ir.actions.act_window" id="university_department_action_window">
+    <field name="name">Departments</field>
+    <field name="res_model">university.department</field>
+    <field name="view_mode">list,form</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="university_course_action_window">
+    <field name="name">Courses</field>
+    <field name="res_model">university.course</field>
+    <field name="view_mode">list,form</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="course_registration_action_window">
+    <field name="name">Course Registrations</field>
+    <field name="res_model">university.course.registration</field>
+    <field name="view_mode">list,form</field>
+    </record>
+
+
+
 
     <record id="student_view_tree" model="ir.ui.view">
       <field name="name">student.view.tree</field>
@@ -45,6 +61,69 @@
       </field>
     </record>
 
+    <record id="student_view_form" model="ir.ui.view">
+    <field name="name">student.view.form</field>
+    <field name="model">university.student</field>
+    <field name="arch" type="xml">
+        <form string="Student">
+
+            <sheet>
+
+                <div class="oe_title">
+                    <label for="f_name">Student Name</label>
+                    <h2>
+                        <field name="f_name" placeholder="Student Name"/>
+                    </h2>
+                </div>
+
+                <notebook>
+
+                    <page string="Personal Information">
+
+                        <group>
+
+                            <group string="Basic Information">
+                                <field name="gender"/>
+                                <field name="birthday"/>
+                                <field name="age" readonly="True"/>
+                            </group>
+
+                            <group string="Contact Information">
+                                <field name="email"/>
+                                <field name="address"/>
+                            </group>
+                            
+                        </group>
+
+                    </page>
+
+                    <page string="Academic Information">
+
+                        <group>
+                            <group string="Department">
+                                <field name="department_id"/>
+                            </group>
+                        </group>
+
+                        <separator string="Department Courses"/>
+
+                        <field name="department_course_ids"
+                               widget="many2many_tags"
+                               readonly="True"/>
+
+                    </page>
+
+                </notebook>
+
+                </sheet>
+
+                <chatter/>
+
+            </form>
+        </field>
+    </record>
+
+
     <record id="department_view_tree" model="ir.ui.view">
     <field name="name">department.view.tree</field>
     <field name="model">university.department</field>
@@ -54,7 +133,87 @@
             <field name="name"/>
             <field name="faculty_id"/>
             <field name="student_ids"/>
+            <field name="course_ids"/>
         </list>
+    </field>
+    </record>
+
+
+    <record id="department_view_form" model="ir.ui.view">
+    <field name="name">department.view.form</field>
+    <field name="model">university.department</field>
+    <field name="arch" type="xml">
+        <form string="Department">
+            <sheet>
+            <sheet>
+            <div class="oe_title">
+                <label for="name"/>
+                <h1>
+                    <field name="name" placeholder="Department Name"/>
+                </h1>
+
+                <label for="faculty_id"/>
+                <h2>
+                    <field name="faculty_id"/>
+                </h2>
+            </div>
+
+            <notebook>
+                <page string="Students">
+                    <field name="student_ids">
+                        <list>
+                            <field name="f_name"/>
+                            <field name="gender"/>
+                            <field name="email"/>
+                        </list>
+                    </field>
+                </page>
+
+                <page string="Courses">
+                    <field name="course_ids"/>
+                </page>
+
+            </notebook>
+                 </sheet>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+
+    <record id="course_view_tree" model="ir.ui.view">
+    <field name="name">course.view.tree</field>
+    <field name="model">university.course</field>
+    <field name="arch" type="xml">
+        <list string="Courses">
+            <field name="name"/>
+            <field name="code"/>
+            <field name="department_ids"/>
+            <field name="credit_hours"/>
+            <field name="active"/>
+        </list>
+    </field>
+    </record>
+
+    <record id="course_view_form" model="ir.ui.view">
+    <field name="name">course.view.form</field>
+    <field name="model">university.course</field>
+    <field name="arch" type="xml">
+        <form string="Course">
+            <sheet>
+                <group>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="department_ids" widget="many2many_tags"/>
+                    <field name="credit_hours"/>
+                    <field name="active"/>
+                </group>
+                <group>
+                    <field name="description"/>
+                </group>
+            </sheet>
+        </form>
     </field>
     </record>
 
@@ -151,75 +310,6 @@
         </field>
         </record>
 
-
-    <record id="department_view_form" model="ir.ui.view">
-    <field name="name">department.view.form</field>
-    <field name="model">university.department</field>
-    <field name="arch" type="xml">
-        <form string="Department">
-            <sheet>
-            <sheet>
-            <div class="oe_title">
-                <label for="name"/>
-                <h1>
-                    <field name="name" placeholder="Department Name"/>
-                </h1>
-
-                <label for="faculty_id"/>
-                <h2>
-                    <field name="faculty_id"/>
-                </h2>
-            </div>
-
-            <notebook>
-                <page string="Students">
-                    <field name="student_ids">
-                        <list>
-                            <field name="f_name"/>
-                            <field name="gender"/>
-                            <field name="email"/>
-                        </list>
-                    </field>
-                </page>
-            </notebook>
-              </sheet>
-            </sheet>
-        </form>
-    </field>
-</record>
-
-    <record id="student_view_form" model="ir.ui.view">
-      <field name="name">student.view.form</field>
-      <field name="model">university.student</field>
-      <field name="arch" type="xml">
-        <form string="">
-
-          <sheet>
-            <h1><field name="f_name" placeholder='Full Name'></field></h1>
-
-              <group >
-
-              <group  >
-                <field name="gender"/>
-                <field name="birthday"/>
-                <field name="age" readonly="True"/>
-                <field name="address"/>
-              </group>
-
-              <group >
-                <field name="email"/>
-                <field name="department_id"/>
-              </group>
-
-              </group>
-          </sheet>
-
-              <chatter/>
-        </form>
-        
-      </field>
-    </record>
-
     <record id="faculty_view_list" model="ir.ui.view">
     <field name="name">faculty.view.list</field>
     <field name="model">university.faculty</field>
@@ -269,31 +359,79 @@
         </field>
     </record>
 
+    <record id="course_registration_view_list" model="ir.ui.view">
+    <field name="name">course.registration.view.list</field>
+    <field name="model">university.course.registration</field>
+    <field name="arch" type="xml">
+        <list string="Course Registrations">
+            <field name="student_id"/>
+            <field name="course_id"/>
+            <field name="registration_date"/>
+            <field name="state"/>
+        </list>
+    </field>
+    </record>
+
+    <record id="course_registration_view_form" model="ir.ui.view">
+    <field name="name">course.registration.view.form</field>
+    <field name="model">university.course.registration</field>
+    <field name="arch" type="xml">
+        <form string="Course Registration">
+            <sheet>
+                <group>
+                    <field name="student_id"/>
+                    <field name="department_id" invisible="True"/>
+                    <field name="course_id"
+                        domain="[('department_ids', 'in', department_id)]"/>
+                    <field name="registration_date"/>
+                    <field name="state"/>
+                </group>
+            </sheet>
+            <chatter/>
+        </form>
+    </field>
+    </record>
 
 
-
-
-    <menuitem name="University" id="university_menu_root"/>
-
-    <menuitem name="Student" id="student_menu_id" parent="university_menu_root" action="university_student_action_window"/>
+    <menuitem 
+     name="University"
+     id="university_menu_root"/>
 
     <menuitem
-    name="Departments"
-    id="department_menu_id"
-    parent="university_menu_root"
-    action="university_department_action_window"/>
+     name="Admission Applications"
+     id="admission_menu_id"
+     parent="university_menu_root"
+     action="university_admission_action_window"/>
+
+    <menuitem 
+     name="Student"
+     id="student_menu_id"
+     parent="university_menu_root"
+     action="university_student_action_window"/>
 
     <menuitem
-    name="Admission Applications"
-    id="admission_menu_id"
-    parent="university_menu_root"
-    action="university_admission_action_window"/>
+     name="Faculties"
+     id="faculty_menu_id"
+     parent="university_menu_root"
+     action="university_faculty_action_window"/>
 
     <menuitem
-    name="Faculties"
-    id="faculty_menu_id"
-    parent="university_menu_root"
-    action="university_faculty_action_window"/>
+     name="Departments"
+     id="department_menu_id"
+     parent="university_menu_root"
+     action="university_department_action_window"/>
+
+    <menuitem
+     name="Courses"
+     id="course_menu_id"
+     parent="university_menu_root"
+     action="university_course_action_window"/>
+
+    <menuitem
+     name="Course Registration"
+     id="course_registration_menu_id"
+     parent="university_menu_root"
+     action="course_registration_action_window"/>
 
 
   </data>
